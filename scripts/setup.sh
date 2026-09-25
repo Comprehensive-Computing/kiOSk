@@ -43,16 +43,19 @@ prompt_yes_no() {
     done
 }
 
-prompt_number() {
+prompt_duration_ms() {
     local label=$1 current=$2 answer
     while true; do
         prompt "$label (seconds)" "$current"
         answer=$REPLY
-        if [[ "$answer" =~ ^[0-9]+$ ]]; then
-            REPLY=$answer
+        if [[ "$answer" =~ ^([0-9]+)(\.([0-9]{1,3}))?$ ]]; then
+            local whole=${BASH_REMATCH[1]} fraction=${BASH_REMATCH[3]:-0}
+            fraction="${fraction}000"
+            fraction=${fraction:0:3}
+            REPLY=$((10#$whole * 1000 + 10#$fraction))
             return
         fi
-        printf 'Please enter a whole number of seconds.\n'
+        printf 'Please enter seconds as a number with up to 3 decimal places.\n'
     done
 }
 
@@ -64,11 +67,11 @@ current_url=$(yq -r '.url' "$homepage")
 prompt 'Published form URL' "$current_url"
 form_url=$REPLY
 current_submit=$(yq -r '.submitResetDelayMs / 1000' "$homepage")
-prompt_number 'Delay after form submission' "$current_submit"
-submit_delay=$((REPLY * 1000))
+prompt_duration_ms 'Delay after form submission' "$current_submit"
+submit_delay=$REPLY
 current_idle=$(yq -r '.idleResetMs / 1000' "$homepage")
-prompt_number 'Reset after idle time' "$current_idle"
-idle_delay=$((REPLY * 1000))
+prompt_duration_ms 'Reset after idle time' "$current_idle"
+idle_delay=$REPLY
 export FORM_URL="$form_url" SUBMIT_DELAY="$submit_delay" IDLE_DELAY="$idle_delay"
 yq -i '.url = strenv(FORM_URL) | .submitResetDelayMs = env(SUBMIT_DELAY) | .idleResetMs = env(IDLE_DELAY)' "$homepage"
 
