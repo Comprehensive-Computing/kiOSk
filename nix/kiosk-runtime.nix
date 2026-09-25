@@ -1,7 +1,8 @@
 { lib, pkgs, ... }:
 
 let
-  homepageConfig = builtins.fromJSON (builtins.readFile ../cfg/homepage.json);
+  config = builtins.fromJSON (builtins.readFile ../config.json);
+  homepageConfig = config.homepage;
   homepage = homepageConfig.url;
   resetSettings = {
     submitResetDelayMs = homepageConfig.submitResetDelayMs;

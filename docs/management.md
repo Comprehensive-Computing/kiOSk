@@ -4,7 +4,15 @@ See the [README](../README.md) for configuration and build instructions.
 
 ## Before building: add your SSH key
 
-On your management computer, create an SSH key if you do not already have one:
+Run the setup script to configure SSH access interactively:
+
+    ./scripts/setup.sh
+
+At the SSH key prompt, enter `current` to copy a public key from `~/.ssh`,
+provide a public key file path or key line, or press Enter to use `none`.
+`current` checks `id_ed25519.pub`, `id_ecdsa.pub`, then `id_rsa.pub`.
+
+To create a key if you do not already have one:
 
     ssh-keygen -t ed25519
 
@@ -14,11 +22,12 @@ Your public key is normally:
 
 Copy the single public-key line into:
 
-    cfg/authorized_keys
+    authorized_keys
 
-If the file does not exist yet, create it from the example first:
+You can also configure the file manually. If it does not exist yet, create it
+from the example first:
 
-    cp cfg/authorized_keys.example cfg/authorized_keys
+    cp authorized_keys.example authorized_keys
 
 Remove the placeholder comments if desired.
 
@@ -112,7 +121,7 @@ You can then use the local admin console for Wi-Fi changes and troubleshooting.
 ## Default Wi-Fi
 
 The image automatically attempts to connect to the SSID configured in
-`cfg/wifi.json`. Leave its password empty for an open network. If a password is
+`config.json` under `wifi`. Leave its password empty for an open network. If a password is
 configured, it is included in the image and can be extracted by anyone who has
 the image.
 
@@ -231,7 +240,7 @@ Other Bluetooth shortcuts:
     kiosk-bt power on|off
 
 The `bluetooth-autopair` service watches for devices listed in
-`cfg/bluetooth.json`. For each configured address and advertised name, it
+`config.json` under `bluetooth.autoPair`. For each configured address and advertised name, it
 attempts pairing and trust when the device is detected, then retries connection
 periodically after it is bonded. Set `autoPair.enabled` to `false` to disable
 the service. If automatic pairing does not complete, use `kiosk-bt pair` for

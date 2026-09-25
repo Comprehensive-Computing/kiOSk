@@ -1,0 +1,17 @@
+{
+  "homepage": {
+    "url": "",
+    "submitResetDelayMs": 2500,
+    "idleResetMs": 150000
+  },
+  "wifi": {
+    "ssid": "",
+    "password": ""
+  },
+  "bluetooth": {
+    "autoPair": {
+      "enabled": true,
+      "devices": []
+    }
+  }
+}

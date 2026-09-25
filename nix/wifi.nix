@@ -1,7 +1,8 @@
 { ... }:
 
 let
-  wifi = builtins.fromJSON (builtins.readFile ../cfg/wifi.json);
+  config = builtins.fromJSON (builtins.readFile ../config.json);
+  wifi = config.wifi;
   wifiSecurity = if wifi.password == "" then "" else ''
       key-mgmt=wpa-psk
       psk=${wifi.password}

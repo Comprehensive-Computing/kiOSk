@@ -1,7 +1,8 @@
 { lib, pkgs, ... }:
 
 let
-  bluetooth = builtins.fromJSON (builtins.readFile ../cfg/bluetooth.json);
+  config = builtins.fromJSON (builtins.readFile ../config.json);
+  bluetooth = config.bluetooth;
   autoPair = bluetooth.autoPair;
   deviceAddresses = lib.concatMapStringsSep " "
     (device: lib.escapeShellArg device.address)

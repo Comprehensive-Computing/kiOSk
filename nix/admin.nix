@@ -19,12 +19,12 @@ in
 {
   # Remote/local management account.
   # There is intentionally no default password.
-  # SSH access is granted only to keys listed in ../cfg/authorized_keys.
+  # SSH access is granted only to keys listed in ../authorized_keys.
   users.users.admin = {
     isNormalUser = true;
     description = "Kiosk Administrator";
     extraGroups = [ "wheel" "networkmanager" ];
-    openssh.authorizedKeys.keyFiles = [ ../cfg/authorized_keys ];
+    openssh.authorizedKeys.keyFiles = [ ../authorized_keys ];
   };
 
   # Key-based SSH only. No reusable/default password is exposed on the kiosk.

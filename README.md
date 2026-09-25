@@ -6,19 +6,18 @@ abandoned forms after the configured idle period.
 
 ## Configure
 
-Edit the values in `cfg/` before building:
+Edit [`config.json`](config.json) before building. It contains the published
+Google Forms URL and reset delays, the default Wi-Fi SSID and optional
+password, and Bluetooth auto-pair settings. Leave the Wi-Fi password empty for
+an open network. A password included in the ISO can be extracted by anyone who
+has the ISO.
+- [`authorized_keys`](authorized_keys) — SSH public keys for the `admin` account. The setup script
+  creates this Git-ignored file; `none` leaves SSH key access disabled and
+  `current` copies a public key from `~/.ssh`. Never put a private key in the
+  project.
 
-- [`homepage.json`](cfg/homepage.json) — published Google Forms URL and
-  submission/idle reset delays in milliseconds.
-- [`wifi.json`](cfg/wifi.json) — default Wi-Fi SSID and optional password.
-  Leave the password empty for an open network. A password included in the ISO
-  can be extracted by anyone who has the ISO.
-- [`bluetooth.json`](cfg/bluetooth.json) — enable or disable automatic pairing
-  and list devices by advertised name and address.
-- `authorized_keys` — SSH public key for the `admin` account. Copy
-  `cfg/authorized_keys.example` to `cfg/authorized_keys`, then replace the
-  comment with your public key. The local file is Git-ignored; never put a
-  private key in the project.
+Run `./scripts/setup.sh` to update these settings interactively. For SSH access,
+enter `current`, a public key file path, or a public key line when prompted.
 
 ## Build the ISO
 

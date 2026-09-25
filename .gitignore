@@ -15,5 +15,5 @@ id_ed25519.*
 *.key
 .env
 .*.swp
-/cfg/authorized_keys
+/authorized_keys
 currentsettings.txt
