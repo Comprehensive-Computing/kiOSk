@@ -1,0 +1,18 @@
+# Generated Nix build outputs
+/result
+/result-*
+*.drv
+*.drv.chroot
+
+# Build artifacts and logs
+/kiosk-output/*.iso
+*.log
+
+# Private credentials and local editor files
+id_ed25519
+id_ed25519.*
+*.pem
+*.key
+.env
+.*.swp
+/cfg/authorized_keys

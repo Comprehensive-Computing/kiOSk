@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Google Forms Kiosk Auto Reset",
+  "version": "1.0.0",
+  "description": "Returns a Google Forms kiosk to a blank form after submission or inactivity.",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://docs.google.com/forms/*"
+      ],
+      "js": [
+        "settings.js",
+        "content.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}
