@@ -44,19 +44,19 @@ Password SSH login and direct root SSH login are disabled.
 
 Status:
 
-    kiosk-status
+    kiosk-service status
 
 Restart Chromium/kiosk session:
 
-    kiosk-restart
+    kiosk-service restart
 
 Stop the kiosk session:
 
-    kiosk-stop
+    kiosk-service stop
 
 Start it again:
 
-    kiosk-start
+    kiosk-service start
 
 Show the latest 100 kiosk log lines:
 
@@ -132,48 +132,48 @@ To return to the kiosk screen:
     Ctrl+Alt+F1
 
 
-## Wi-Fi shortcut commands
+## Wi-Fi commands
 
 List nearby Wi-Fi networks:
 
-    kiosk-wifi-list
+    kiosk-wifi list
 
 Show Wi-Fi/network device status:
 
-    kiosk-wifi-status
+    kiosk-wifi status
 
 Connect to a password-protected Wi-Fi network:
 
-    kiosk-wifi-connect "Network Name" "Password"
+    kiosk-wifi connect "Network Name" "Password"
 
 Connect to an open Wi-Fi network:
 
-    kiosk-wifi-open "Network Name"
+    kiosk-wifi open "Network Name"
 
 Show saved NetworkManager connections:
 
-    kiosk-wifi-connections
+    kiosk-wifi connections
 
 Forget a saved Wi-Fi connection:
 
-    kiosk-wifi-forget "Connection Name"
+    kiosk-wifi forget "Connection Name"
 
 Add and connect to a hidden open network:
 
-    kiosk-wifi-hidden "Hidden Network Name"
+    kiosk-wifi hidden "Hidden Network Name"
 
 Add and connect to a hidden WPA/WPA2-Personal network:
 
-    kiosk-wifi-hidden "Hidden Network Name" "Password"
+    kiosk-wifi hidden "Hidden Network Name" "Password"
 
 NetworkManager saves the hidden-network profile for automatic reconnection.
 Enterprise networks need a separately configured profile.
 
 Examples:
 
-    kiosk-wifi-open "Bennington Museum"
+    kiosk-wifi open "Bennington Museum"
 
-    kiosk-wifi-connect "My Hotspot" "example-password"
+    kiosk-wifi connect "My Hotspot" "example-password"
 
 These commands are wrappers around NetworkManager's `nmcli` tool.
 
@@ -207,34 +207,34 @@ This uses the tablet's `/sys/class/backlight/intel_backlight` interface.
 Bluetooth is enabled at boot. To pair a keyboard, put the keyboard in pairing
 mode, then scan for nearby devices:
 
-    kiosk-bt-status
-    kiosk-bt-scan 15
-    kiosk-bt-paired
+    kiosk-bt status
+    kiosk-bt scan 15
+    kiosk-bt paired
 
 Pair from a numbered list of nearby devices (put the keyboard in pairing mode
 first). The optional argument sets how long to scan, in seconds:
 
-    kiosk-bt-pair 15
+    kiosk-bt pair 15
 
 Choose the keyboard by its displayed number. The helper pairs, trusts, and
 connects it; follow any passkey prompt on the tablet or keyboard.
 
 Other Bluetooth shortcuts:
 
-    kiosk-bt-status
-    kiosk-bt-scan [SECONDS]
-    kiosk-bt-paired
-    kiosk-bt-pair [SCAN_SECONDS]
-    kiosk-bt-connect XX:XX:XX:XX:XX:XX
-    kiosk-bt-disconnect XX:XX:XX:XX:XX:XX
-    kiosk-bt-forget XX:XX:XX:XX:XX:XX
-    kiosk-bt-power on|off
+    kiosk-bt status
+    kiosk-bt scan [SECONDS]
+    kiosk-bt paired
+    kiosk-bt pair [SCAN_SECONDS]
+    kiosk-bt connect XX:XX:XX:XX:XX:XX
+    kiosk-bt disconnect XX:XX:XX:XX:XX:XX
+    kiosk-bt forget XX:XX:XX:XX:XX:XX
+    kiosk-bt power on|off
 
 The `bluetooth-autopair` service watches for devices listed in
 `cfg/bluetooth.json`. For each configured address and advertised name, it
 attempts pairing and trust when the device is detected, then retries connection
 periodically after it is bonded. Set `autoPair.enabled` to `false` to disable
-the service. If automatic pairing does not complete, use `kiosk-bt-pair` for
+the service. If automatic pairing does not complete, use `kiosk-bt pair` for
 interactive pairing.
 
 Pairing state is saved on the system where pairing occurs. The live USB's

@@ -41,7 +41,7 @@ let
             "$bluetoothctl" trust "$address" || true
             "$bluetoothctl" connect "$address" || true
           else
-            echo "Automatic pairing failed for $name ($address). Use kiosk-bt-pair for interactive pairing."
+            echo "Automatic pairing failed for $name ($address). Use kiosk-bt pair for interactive pairing."
           fi
         fi
       done
