@@ -3,7 +3,7 @@ set -euo pipefail
 
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 PROJECT_DIR=$(cd -- "$SCRIPT_DIR/.." && pwd)
-CONFIG_DIR="$PROJECT_DIR/cfg"
+CONFIG_FILE="$PROJECT_DIR/config.json"
 
 if ! command -v yq >/dev/null 2>&1; then
     printf 'Error: yq is required to update the configuration files.\n' >&2
@@ -11,12 +11,10 @@ if ! command -v yq >/dev/null 2>&1; then
     exit 1
 fi
 
-for config in homepage.json wifi.json bluetooth.json; do
-    if [[ ! -f "$CONFIG_DIR/$config" ]]; then
-        printf 'Error: required configuration file is missing: %s\n' "$CONFIG_DIR/$config" >&2
-        exit 1
-    fi
-done
+if [[ ! -f "$CONFIG_FILE" ]]; then
+    printf 'Error: required configuration file is missing: %s\n' "$CONFIG_FILE" >&2
+    exit 1
+fi
 
 prompt() {
     local label=$1 current=$2 answer
@@ -59,27 +57,64 @@ prompt_duration_ms() {
     done
 }
 
+configure_authorized_keys() {
+    local key_input key_file
+    prompt 'Admin SSH public key (file path, key text, or current)' 'none'
+    key_input=$REPLY
+    authorized_keys="$PROJECT_DIR/authorized_keys"
+
+    case "$key_input" in
+    none | '')
+        : > "$authorized_keys"
+        ;;
+    current)
+        for candidate in \
+            "$HOME/.ssh/id_ed25519.pub" \
+            "$HOME/.ssh/id_ecdsa.pub" \
+            "$HOME/.ssh/id_rsa.pub"; do
+            if [[ -r "$candidate" ]]; then
+                key_file=$candidate
+                break
+            fi
+        done
+        if [[ -z "${key_file:-}" ]]; then
+            printf 'No readable public SSH key found in ~/.ssh.\n' >&2
+            return 1
+        fi
+        cat "$key_file" > "$authorized_keys"
+        printf 'Added public key from %s.\n' "$key_file"
+        ;;
+    *)
+        if [[ -f "$key_input" && -r "$key_input" ]]; then
+            cat "$key_input" > "$authorized_keys"
+            printf 'Added public key(s) from %s.\n' "$key_input"
+        else
+            printf '%s\n' "$key_input" > "$authorized_keys"
+            printf 'Added the provided public key.\n'
+        fi
+        ;;
+    esac
+}
+
 printf 'Kiosk configuration\n'
 printf 'Press Enter to keep the value shown in brackets.\n\n'
 
-homepage="$CONFIG_DIR/homepage.json"
-current_url=$(yq -r '.url' "$homepage")
+current_url=$(yq -r '.homepage.url' "$CONFIG_FILE")
 prompt 'Published form URL' "$current_url"
 form_url=$REPLY
-current_submit=$(yq -r '.submitResetDelayMs / 1000' "$homepage")
+current_submit=$(yq -r '.homepage.submitResetDelayMs / 1000' "$CONFIG_FILE")
 prompt_duration_ms 'Delay after form submission' "$current_submit"
 submit_delay=$REPLY
-current_idle=$(yq -r '.idleResetMs / 1000' "$homepage")
+current_idle=$(yq -r '.homepage.idleResetMs / 1000' "$CONFIG_FILE")
 prompt_duration_ms 'Reset after idle time' "$current_idle"
 idle_delay=$REPLY
 export FORM_URL="$form_url" SUBMIT_DELAY="$submit_delay" IDLE_DELAY="$idle_delay"
-yq -i '.url = strenv(FORM_URL) | .submitResetDelayMs = env(SUBMIT_DELAY) | .idleResetMs = env(IDLE_DELAY)' "$homepage"
+yq -i '.homepage.url = strenv(FORM_URL) | .homepage.submitResetDelayMs = env(SUBMIT_DELAY) | .homepage.idleResetMs = env(IDLE_DELAY)' "$CONFIG_FILE"
 
-wifi="$CONFIG_DIR/wifi.json"
-current_ssid=$(yq -r '.ssid' "$wifi")
+current_ssid=$(yq -r '.wifi.ssid' "$CONFIG_FILE")
 prompt 'Wi-Fi network name (SSID)' "$current_ssid"
 wifi_ssid=$REPLY
-current_password=$(yq -r '.password' "$wifi")
+current_password=$(yq -r '.wifi.password' "$CONFIG_FILE")
 if [[ -n "$current_password" ]]; then
     password_hint='configured; leave blank to keep it'
 else
@@ -93,30 +128,30 @@ elif [[ -z "$wifi_password" && -n "$current_password" ]]; then
     wifi_password=$current_password
 fi
 export WIFI_SSID="$wifi_ssid" WIFI_PASSWORD="$wifi_password"
-yq -i '.ssid = strenv(WIFI_SSID) | .password = strenv(WIFI_PASSWORD)' "$wifi"
+yq -i '.wifi.ssid = strenv(WIFI_SSID) | .wifi.password = strenv(WIFI_PASSWORD)' "$CONFIG_FILE"
 
-bluetooth="$CONFIG_DIR/bluetooth.json"
-current_enabled=$(yq -r '.autoPair.enabled' "$bluetooth")
+current_enabled=$(yq -r '.bluetooth.autoPair.enabled' "$CONFIG_FILE")
 if [[ "$current_enabled" == true ]]; then enabled_default=y; else enabled_default=n; fi
 prompt_yes_no 'Enable automatic Bluetooth pairing' "$enabled_default"
-yq -i ".autoPair.enabled = $REPLY" "$bluetooth"
+yq -i ".bluetooth.autoPair.enabled = $REPLY" "$CONFIG_FILE"
 
 printf '\nCurrent automatic-pairing devices:\n'
-yq -r '.autoPair.devices[]? | select((.name // "") != "" and (.address // "") != "") | "  \(.name) — \(.address)"' "$bluetooth"
-device_count=$(yq '.autoPair.devices | length' "$bluetooth")
-configured_device_count=$(yq '[.autoPair.devices[]? | select((.name // "") != "" and (.address // "") != "")] | length' "$bluetooth")
-if (( device_count == 0 )); then
-    prompt_yes_no 'Add Bluetooth devices' n
-else
+yq -r '.bluetooth.autoPair.devices[]? | select((.name // "") != "" and (.address // "") != "") | "  \(.name) — \(.address)"' "$CONFIG_FILE"
+device_count=$(yq '.bluetooth.autoPair.devices | length' "$CONFIG_FILE")
+configured_device_count=$(yq '[.bluetooth.autoPair.devices[]? | select((.name // "") != "" and (.address // "") != "")] | length' "$CONFIG_FILE")
+if (( device_count > 0 )); then
     replace_devices_default=n
     if (( configured_device_count < device_count )); then
         printf 'The device list contains an incomplete entry that needs to be configured or removed.\n'
         replace_devices_default=y
     fi
     prompt_yes_no 'Replace the Bluetooth device list' "$replace_devices_default"
+    replace_devices=$REPLY
+else
+    replace_devices=false
 fi
-if [[ "$REPLY" == true ]]; then
-    yq -i '.autoPair.devices = []' "$bluetooth"
+if [[ "$replace_devices" == true ]]; then
+    yq -i '.bluetooth.autoPair.devices = []' "$CONFIG_FILE"
     while true; do
         prompt 'Bluetooth device name (leave blank to finish)' ''
         device_name=$REPLY
@@ -129,8 +164,12 @@ if [[ "$REPLY" == true ]]; then
             device_address=$REPLY
         done
         export DEVICE_NAME="$device_name" DEVICE_ADDRESS="$device_address"
-        yq -i '.autoPair.devices += [{"name": strenv(DEVICE_NAME), "address": strenv(DEVICE_ADDRESS)}]' "$bluetooth"
+        yq -i '.bluetooth.autoPair.devices += [{"name": strenv(DEVICE_NAME), "address": strenv(DEVICE_ADDRESS)}]' "$CONFIG_FILE"
     done
 fi
 
-printf '\nConfiguration updated in %s.\n' "$CONFIG_DIR"
+printf '\nSSH access for the admin account\n'
+printf 'Enter none to disable SSH key access, current to copy a public key from ~/.ssh, or provide a public key file or key line.\n'
+configure_authorized_keys
+
+printf '\nConfiguration updated in %s.\n' "$CONFIG_FILE"
