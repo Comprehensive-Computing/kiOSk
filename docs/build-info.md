@@ -1,13 +1,35 @@
-# Kiosk ISO build
+# Kiosk ISO build information
 
-See the [README](../README.md) for current configuration and build instructions.
+## Current build process
 
-- Source: `google-form-kiosk-iso-source-installable-tty2-password-fixed.zip`, with the latest workspace changes
-- Output: `kiosk-output/google-form-kiosk-live-initrd-squashfs-fixed.iso`
-- Size: 1,801,322,496 bytes
-- SHA-256: `a4d9553336dfc5ab99ccd5becdf4f3039c88559118a710467d1237b5b860fd8a`
-- Format: bootable ISO 9660, volume ID `FORM_KIOSK`
-- nixpkgs lock: `50ab793786d9de88ee30ec4e4c24fb4236fc2674` (`nixos-24.11`)
-- VM test: not performed
+The [README](../README.md) covers configuration and writing the ISO to a USB
+drive. On Linux with Nix flakes and `just`, run `just build` from the project
+root. The recipe builds the `iso` flake output and copies
+`result/iso/google-form-kiosk.iso` to
+`kiosk-output/google-form-kiosk-<UTC timestamp>.iso`. It prints the copied
+file's exact path.
 
-The live initrd explicitly loads `squashfs`, along with the loop and eMMC modules, to support mounting the live system store and booting on the tablet's eMMC storage. The saved ISO was compared byte-for-byte with the built Nix store artifact.
+The flake targets `x86_64-linux` and pins nixpkgs to the `nixos-24.11` branch
+at revision `50ab793786d9de88ee30ec4e4c24fb4236fc2674` in `flake.lock`.
+The ISO configuration names the image `google-form-kiosk.iso` and sets its
+volume ID to `FORM_KIOSK`.
+
+## Local ISO record
+
+The following file was present and checked on 2026-09-25:
+
+| Property | Value |
+| --- | --- |
+| File | `kiosk-output/google-form-kiosk-20260925T213107Z.iso` |
+| Size | 1,801,322,496 bytes |
+| SHA-256 | `1bc85a5e686a306355f7c7eafc9ab78aa43961e47ca751900e0d668b057dff12` |
+| Format | Bootable ISO 9660, volume ID `FORM_KIOSK` |
+
+This file matched `result/iso/google-form-kiosk.iso` byte for byte at the time
+of the check. The ISO does not identify the exact source revision used to build
+it. Run `just build` again to include subsequent workspace changes, then
+record the new output path and checksum.
+
+To verify the recorded file locally:
+
+    sha256sum kiosk-output/google-form-kiosk-20260925T213107Z.iso

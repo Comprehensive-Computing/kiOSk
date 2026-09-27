@@ -21,15 +21,16 @@ enter `current`, a public key file path, or a public key line when prompted.
 
 ## Build the ISO
 
-On Linux with Nix flakes enabled, run:
+On Linux with Nix flakes and `just` installed, run:
 
-    ./build.sh
+    just build
 
-The ISO is available at `result/iso/google-form-kiosk.iso`.
+`just build` copies the ISO to `kiosk-output/google-form-kiosk-<UTC timestamp>.iso`
+and prints the exact path.
 
 To write it to a USB drive, replace `/dev/sdX` with the whole device path:
 
-    sudo dd if=result/iso/google-form-kiosk.iso of=/dev/sdX bs=4M status=progress oflag=sync
+    sudo dd if=kiosk-output/google-form-kiosk-YYYYMMDDTHHMMSSZ.iso of=/dev/sdX bs=4M status=progress oflag=sync
 
 **This erases the selected drive.** Double-check the device path before running
 this command.
@@ -43,6 +44,6 @@ display orientation, brightness, and suspend behavior on the target device.
 
 ## More documentation
 
-- [Management guide](docs/management.md) — remote access, Wi-Fi, Bluetooth,
-  brightness, and installing to internal storage.
-- [Build information](docs/build-info.md) — details about a recorded ISO build.
+- [Management guides](docs/management.md) — task-focused guides for remote
+  access, service controls, local login, Wi-Fi, Bluetooth, brightness, and installation.
+- [Build information](docs/build-info.md) — build process and a verified local ISO record.
