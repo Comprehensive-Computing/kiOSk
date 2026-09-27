@@ -133,7 +133,8 @@ yq -i '.wifi.ssid = strenv(WIFI_SSID) | .wifi.password = strenv(WIFI_PASSWORD)' 
 current_enabled=$(yq -r '.bluetooth.autoPair.enabled' "$CONFIG_FILE")
 if [[ "$current_enabled" == true ]]; then enabled_default=y; else enabled_default=n; fi
 prompt_yes_no 'Enable automatic Bluetooth pairing' "$enabled_default"
-yq -i ".bluetooth.autoPair.enabled = $REPLY" "$CONFIG_FILE"
+auto_pair_enabled=$REPLY
+yq -i ".bluetooth.autoPair.enabled = $auto_pair_enabled" "$CONFIG_FILE"
 
 printf '\nCurrent automatic-pairing devices:\n'
 yq -r '.bluetooth.autoPair.devices[]? | select((.name // "") != "" and (.address // "") != "") | "  \(.name) — \(.address)"' "$CONFIG_FILE"
@@ -148,14 +149,21 @@ if (( device_count > 0 )); then
     prompt_yes_no 'Replace the Bluetooth device list' "$replace_devices_default"
     replace_devices=$REPLY
 else
-    replace_devices=false
+    replace_devices=$auto_pair_enabled
 fi
 if [[ "$replace_devices" == true ]]; then
     yq -i '.bluetooth.autoPair.devices = []' "$CONFIG_FILE"
+    device_count=0
     while true; do
         prompt 'Bluetooth device name (leave blank to finish)' ''
         device_name=$REPLY
-        [[ -z "$device_name" ]] && break
+        if [[ -z "$device_name" ]]; then
+            if [[ "$auto_pair_enabled" == true && "$device_count" -eq 0 ]]; then
+                printf 'Add at least one device when automatic pairing is enabled.\n'
+                continue
+            fi
+            break
+        fi
         prompt 'Bluetooth device address' ''
         device_address=$REPLY
         while [[ ! "$device_address" =~ ^([[:xdigit:]]{2}:){5}[[:xdigit:]]{2}$ ]]; do
@@ -165,6 +173,7 @@ if [[ "$replace_devices" == true ]]; then
         done
         export DEVICE_NAME="$device_name" DEVICE_ADDRESS="$device_address"
         yq -i '.bluetooth.autoPair.devices += [{"name": strenv(DEVICE_NAME), "address": strenv(DEVICE_ADDRESS)}]' "$CONFIG_FILE"
+        device_count=$((device_count + 1))
     done
 fi
 

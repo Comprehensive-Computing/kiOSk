@@ -4,7 +4,7 @@ command="${1:-help}"
 if [ "$#" -gt 0 ]; then shift; fi
 
 print_help() {
-  cat <<'HELP'
+    cat <<'HELP'
 Usage: kiosk-service COMMAND
 
 Commands:
@@ -17,21 +17,21 @@ HELP
 }
 
 if [ "$#" -ne 0 ]; then
-  echo 'Usage: kiosk-service {status|start|stop|restart|help}' >&2
-  exit 2
+    echo 'Usage: kiosk-service {status|start|stop|restart|help}' >&2
+    exit 2
 fi
 
 case "$command" in
-  help)
+help)
     print_help
     ;;
-  status)
+status)
     exec @systemd@/bin/systemctl status google-form-kiosk
     ;;
-  start|stop|restart)
+start | stop | restart)
     exec /run/wrappers/bin/sudo @systemd@/bin/systemctl "$command" google-form-kiosk
     ;;
-  *)
+*)
     echo 'Usage: kiosk-service {status|start|stop|restart|help}' >&2
     exit 2
     ;;

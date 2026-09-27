@@ -1,19 +1,75 @@
 { pkgs, ... }:
 
 let
-  kioskService = pkgs.writeShellScriptBin "kiosk-service" (pkgs.substituteAll { src = ../admin/kiosk-service.sh; systemd = "${pkgs.systemd}"; });
+  makeAdminCommand = name: source: substitutions:
+    let
+      script = pkgs.substituteAll ({ src = source; } // substitutions);
+    in
+    pkgs.writeShellScriptBin name ''
+      exec ${pkgs.bash}/bin/bash ${script} "$@"
+    '';
 
-  kioskLogs = pkgs.writeShellScriptBin "kiosk-logs" (pkgs.substituteAll { src = ../admin/kiosk-logs.sh; systemd = "${pkgs.systemd}"; });
+  kioskService = makeAdminCommand "kiosk-service" ../admin/kiosk-service.sh {
+    systemd = "${pkgs.systemd}";
+  };
 
-  kioskReboot = pkgs.writeShellScriptBin "kiosk-reboot" (pkgs.substituteAll { src = ../admin/kiosk-reboot.sh; systemd = "${pkgs.systemd}"; });
+  kioskLogs = makeAdminCommand "kiosk-logs" ../admin/kiosk-logs.sh {
+    systemd = "${pkgs.systemd}";
+  };
 
+  kioskReboot = makeAdminCommand "kiosk-reboot" ../admin/kiosk-reboot.sh {
+    systemd = "${pkgs.systemd}";
+  };
 
-  kioskWifi = pkgs.writeShellScriptBin "kiosk-wifi" (pkgs.substituteAll { src = ../admin/kiosk-wifi.sh; networkmanager = "${pkgs.networkmanager}"; });
+  kioskWifi = makeAdminCommand "kiosk-wifi" ../admin/kiosk-wifi.sh {
+    networkmanager = "${pkgs.networkmanager}";
+  };
 
-  kioskBrightness = pkgs.writeShellScriptBin "kiosk-brightness" (pkgs.substituteAll { src = ../admin/kiosk-brightness.sh; coreutils = "${pkgs.coreutils}"; });
+  kioskBrightness = makeAdminCommand "kiosk-brightness" ../admin/kiosk-brightness.sh {
+    coreutils = "${pkgs.coreutils}";
+  };
 
-  kioskBt = pkgs.writeShellScriptBin "kiosk-bt" (pkgs.substituteAll { src = ../admin/kiosk-bt.sh; bluez = "${pkgs.bluez}"; gnused = "${pkgs.gnused}"; });
-  tty2AdminConsole = pkgs.writeShellScript "tty2-admin-console" (pkgs.substituteAll { src = ../admin/tty2-admin-console.sh; coreutils = "${pkgs.coreutils}"; shadow = "${pkgs.shadow}"; util-linux = "${pkgs.util-linux}"; });
+  kioskBt = makeAdminCommand "kiosk-bt" ../admin/kiosk-bt.sh {
+    bluez = "${pkgs.bluez}";
+    gnused = "${pkgs.gnused}";
+  };
+  tty2AdminConsole = pkgs.writeShellScript "tty2-admin-console" ''
+    set -eu
+    marker="/var/lib/kiosk-admin-password-set"
+
+    create_admin_password_if_needed() {
+      if [ -e "$marker" ]; then
+        return
+      fi
+
+      echo "Create the LOCAL password for the 'admin' account."
+      echo "SSH password login remains disabled."
+      echo
+      if ${pkgs.shadow}/bin/passwd admin; then
+        ${pkgs.coreutils}/bin/mkdir -p /var/lib
+        ${pkgs.coreutils}/bin/touch "$marker"
+        echo
+        echo "Admin password created successfully."
+        echo
+      else
+        echo
+        echo "Password setup failed or was cancelled."
+        echo "It will be offered again the next time tty2 starts."
+        echo
+      fi
+    }
+
+    ${pkgs.coreutils}/bin/clear || true
+    echo
+    echo "=== Kiosk local administration ==="
+    echo
+    create_admin_password_if_needed
+
+    echo "Starting normal login on tty2..."
+    echo
+
+    exec ${pkgs.util-linux}/sbin/agetty --login-program ${pkgs.shadow}/bin/login --noclear 115200 tty2 linux
+  '';
 
 in
 {

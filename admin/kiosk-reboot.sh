@@ -1,1 +1,1 @@
-    exec /run/wrappers/bin/sudo @systemd@/bin/systemctl reboot
+exec /run/wrappers/bin/sudo @systemd@/bin/systemctl reboot
