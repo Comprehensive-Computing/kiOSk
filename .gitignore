@@ -1,5 +1,6 @@
 # Generated Nix build outputs
 /result
+/kiosk-output
 /result-*
 *.drv
 *.drv.chroot
