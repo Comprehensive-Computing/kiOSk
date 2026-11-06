@@ -116,7 +116,6 @@ in
   # Keep defaults aligned with existing installed kiosks.
   system.stateVersion = "24.11";
 
-  image.fileName = "google-form-kiosk.iso";
   isoImage = {
     volumeID = "FORM_KIOSK";
     makeEfiBootable = true;

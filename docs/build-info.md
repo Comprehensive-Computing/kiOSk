@@ -4,15 +4,16 @@
 
 The [README](../README.md) covers configuration and writing the ISO to a USB
 drive. On Linux with Nix flakes and `just`, run `just build` from the project
-root. The recipe builds the `iso` flake output and copies
-`result/iso/google-form-kiosk.iso` to
+root. The recipe builds the `iso` flake output and copies the single ISO in
+`result/iso/` to
 `kiosk-output/google-form-kiosk-<UTC timestamp>.iso`. It prints the copied
 file's exact path.
 
 The flake targets `x86_64-linux` and pins nixpkgs to the `nixos-26.05` branch
 at revision `c56a87d8e41ce69bd2af57eb35dcc117a9dfca33` in `flake.lock`.
-The ISO configuration names the image `google-form-kiosk.iso` and sets its
-volume ID to `FORM_KIOSK`.
+NixOS generates the build's ISO filename, which can include its version and
+architecture. The recipe checks that exactly one ISO is present before copying
+it. The ISO configuration sets its volume ID to `FORM_KIOSK`.
 
 Both configurations retain `system.stateVersion = "24.11"` to preserve state
 compatibility for existing installations. This setting is independent of the
