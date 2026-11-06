@@ -9,3 +9,6 @@ build:
     mkdir -p kiosk-output
     cp -L result/iso/google-form-kiosk.iso "{{iso_output}}"
     echo "Built ISO: {{iso_output}}"
+
+setup:
+    scripts/setup.sh
