@@ -105,13 +105,11 @@ in
   time.timeZone = "America/New_York";
   services.seatd.enable = true;
 
-  services.logind = {
-    lidSwitch = "ignore";
-    lidSwitchExternalPower = "ignore";
-    extraConfig = ''
-      IdleAction=ignore
-      HandlePowerKey=poweroff
-    '';
+  services.logind.settings.Login = {
+    HandleLidSwitch = "ignore";
+    HandleLidSwitchExternalPower = "ignore";
+    IdleAction = "ignore";
+    HandlePowerKey = "poweroff";
   };
   boot.kernelParams = [
     "quiet"

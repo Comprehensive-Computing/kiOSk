@@ -113,10 +113,11 @@ in
     ./kiosk-runtime.nix
   ];
 
+  # Keep defaults aligned with existing installed kiosks.
   system.stateVersion = "24.11";
 
+  image.fileName = "google-form-kiosk.iso";
   isoImage = {
-    isoName = "google-form-kiosk.iso";
     volumeID = "FORM_KIOSK";
     makeEfiBootable = true;
     makeUsbBootable = true;

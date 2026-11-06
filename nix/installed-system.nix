@@ -7,6 +7,7 @@
     ./kiosk-runtime.nix
   ];
 
+  # Preserve state compatibility when upgrading the NixOS release.
   system.stateVersion = "24.11";
 
   fileSystems."/" = {

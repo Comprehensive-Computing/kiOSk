@@ -9,14 +9,20 @@ root. The recipe builds the `iso` flake output and copies
 `kiosk-output/google-form-kiosk-<UTC timestamp>.iso`. It prints the copied
 file's exact path.
 
-The flake targets `x86_64-linux` and pins nixpkgs to the `nixos-24.11` branch
-at revision `50ab793786d9de88ee30ec4e4c24fb4236fc2674` in `flake.lock`.
+The flake targets `x86_64-linux` and pins nixpkgs to the `nixos-26.05` branch
+at revision `c56a87d8e41ce69bd2af57eb35dcc117a9dfca33` in `flake.lock`.
 The ISO configuration names the image `google-form-kiosk.iso` and sets its
 volume ID to `FORM_KIOSK`.
 
+Both configurations retain `system.stateVersion = "24.11"` to preserve state
+compatibility for existing installations. This setting is independent of the
+NixOS release used to build the system.
+
 ## Local ISO record
 
-The following file was present and checked on 2026-09-25:
+The following file was present and checked on 2026-09-25. It predates the
+NixOS 26.05 upgrade and is a historical artifact; rebuild with `just build`
+to produce an upgraded ISO.
 
 | Property | Value |
 | --- | --- |

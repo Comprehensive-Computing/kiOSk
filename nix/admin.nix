@@ -3,7 +3,7 @@
 let
   makeAdminCommand = name: source: substitutions:
     let
-      script = pkgs.substituteAll ({ src = source; } // substitutions);
+      script = pkgs.replaceVars source substitutions;
     in
     pkgs.writeShellScriptBin name ''
       exec ${pkgs.bash}/bin/bash ${script} "$@"
