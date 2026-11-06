@@ -57,6 +57,8 @@ let
     mkdir -p "$profile"
     ${pkgs.perl}/bin/perl ${setNativeZoomPreference} "$profile/Preferences"
 
+    # App mode removes browser tabs and the address bar independently of the
+    # compositor's fullscreen handling. Kiosk mode keeps the app fullscreen.
     exec ${pkgs.chromium}/bin/chromium \
       --ozone-platform=wayland \
       --enable-features=UseOzonePlatform \
@@ -68,7 +70,7 @@ let
       --password-store=basic \
       --user-data-dir=/home/kiosk/.config/chromium-kiosk \
       --load-extension=${formResetExtension} \
-      ${lib.escapeShellArg homepage}
+      ${lib.escapeShellArg "--app=${homepage}"}
   '';
 
 in
@@ -77,7 +79,7 @@ in
     isNormalUser = true;
     uid = 1000;
     description = "Kiosk";
-    extraGroups = [ "video" "input" "networkmanager" "seat" ];
+    extraGroups = [ "video" "input" "networkmanager" ];
     createHome = true;
   };
 
@@ -89,13 +91,19 @@ in
     after = [
       "systemd-user-sessions.service"
       "network-online.target"
-      "seatd.service"
+      "systemd-logind.service"
     ];
     wants = [ "network-online.target" ];
 
     environment = {
       XDG_RUNTIME_DIR = "/run/user/1000";
       XDG_SESSION_TYPE = "wayland";
+      XDG_SEAT = "seat0";
+      XDG_VTNR = "1";
+      # Bind device access to the PAM session on tty1. seatd instead chooses
+      # the active VT when Cage connects, which can capture the admin console
+      # if the kiosk restarts while tty2 is active.
+      LIBSEAT_BACKEND = "logind";
       MOZ_ENABLE_WAYLAND = "1";
     };
 

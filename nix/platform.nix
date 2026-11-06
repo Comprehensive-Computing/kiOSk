@@ -103,7 +103,6 @@ in
   networking.firewall.allowedTCPPorts = [ 22 ];
 
   time.timeZone = "America/New_York";
-  services.seatd.enable = true;
 
   services.logind.settings.Login = {
     HandleLidSwitch = "ignore";
