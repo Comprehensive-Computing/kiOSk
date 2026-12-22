@@ -19,3 +19,23 @@ also work:
     sudo systemctl restart google-form-kiosk
     sudo reboot
     journalctl -u google-form-kiosk
+
+## Browser tabs or address bar visible
+
+The launcher uses Chromium app mode to remove tabs and the address bar, with
+kiosk mode for fullscreen display. The extension handles form resets and
+Google Forms footer controls inside the page.
+
+After deploying an updated image, restart with `kiosk-service restart` and
+check that the form fills the screen without browser controls. Tapping a text
+field should still allow typing, and submitting a response should return to a
+blank form after the configured delay.
+
+If browser controls remain visible, collect the running command and kiosk logs:
+
+    ps -eo pid,user,args | grep '[c]hromium'
+    kiosk-logs
+
+The main Chromium process should include `--kiosk` and `--app=` with the form
+URL. A browser opened separately from the kiosk service can use a different
+window mode.

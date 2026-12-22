@@ -17,3 +17,19 @@ remains disabled. Use the console for Wi-Fi changes and troubleshooting.
 
 Press `Ctrl+Alt+F1` to return to the kiosk screen. Cage allows this virtual
 terminal switching.
+
+The kiosk uses logind with a PAM session bound to tty1. Switching to tty2
+should suspend its display and input access until you return to tty1.
+
+After deploying changes to the kiosk service, check this on the tablet:
+
+1. Switch to tty2 and keep the console open longer than the form's idle reset
+   interval. The kiosk should stay on tty1.
+2. From SSH, run `kiosk-service restart` while tty2 is active. The console
+   should remain usable; return to tty1 to check the kiosk resumes.
+
+If the display is taken over again, collect:
+
+    loginctl list-sessions
+    sudo systemctl show google-form-kiosk -p NRestarts -p Environment -p TTYPath
+    kiosk-logs
